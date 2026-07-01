@@ -12,51 +12,55 @@
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
-        body {
+        html, body {
+            height: 100%;
+            width: 100%;
             background: #f2f2f7;
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            flex-direction: column;
             overflow: hidden;
         }
 
         .window {
             width: 100%;
-            height: 100%;
+            height: 100vh;
+            height: 100dvh;
             background: #ffffff;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
         .main {
             display: flex;
             flex: 1;
             min-height: 0;
+            height: 100%;
         }
 
         /* Sol: Aylar */
         .sidebar {
             width: 200px;
+            min-width: 160px;
             background: #f8f9fc;
             border-right: 1px solid #e8e8ed;
             display: flex;
             flex-direction: column;
             flex-shrink: 0;
+            height: 100%;
         }
 
         .sidebar-header {
-            padding: 16px;
+            padding: 16px 20px;
             font-weight: 600;
             font-size: 14px;
             color: #555;
             border-bottom: 1px solid #e8e8ed;
+            flex-shrink: 0;
         }
 
         .month-list {
             flex: 1;
             overflow-y: auto;
-            padding: 8px 0;
+            padding: 8px 6px;
         }
 
         .month-item {
@@ -64,7 +68,6 @@
             cursor: pointer;
             transition: all 0.15s;
             border-radius: 8px;
-            margin: 0 6px;
             font-size: 14px;
             color: #1c1c1e;
         }
@@ -85,14 +88,17 @@
             flex-direction: column;
             background: #ffffff;
             min-width: 0;
-            padding: 20px 30px;
+            padding: 20px 28px;
+            height: 100%;
+            overflow: hidden;
         }
 
         .calendar-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
+            flex-shrink: 0;
         }
 
         .calendar-header .month-year {
@@ -103,18 +109,19 @@
 
         .calendar-header .nav-buttons {
             display: flex;
-            gap: 12px;
+            gap: 10px;
         }
 
         .calendar-header .nav-buttons button {
             background: none;
             border: 1px solid #e8e8ed;
             border-radius: 30px;
-            padding: 6px 16px;
-            font-size: 16px;
+            padding: 4px 14px;
+            font-size: 18px;
             cursor: pointer;
             transition: all 0.2s;
             color: #555;
+            line-height: 1.6;
         }
 
         .calendar-header .nav-buttons button:hover {
@@ -128,9 +135,10 @@
             font-weight: 500;
             font-size: 13px;
             color: #888;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
             border-bottom: 1px solid #e8e8ed;
             padding-bottom: 8px;
+            flex-shrink: 0;
         }
 
         .days-grid {
@@ -138,6 +146,8 @@
             grid-template-columns: repeat(7, 1fr);
             gap: 4px;
             flex: 1;
+            min-height: 0;
+            align-content: start;
         }
 
         .day-cell {
@@ -148,19 +158,22 @@
             font-size: 15px;
             cursor: pointer;
             transition: all 0.15s;
-            aspect-ratio: 1;
+            aspect-ratio: 1 / 1;
             color: #1c1c1e;
             background: transparent;
+            max-height: 56px;
         }
 
         .day-cell:hover {
             background: #f0f0f5;
         }
 
+        /* 🎯 BUGÜN 3'LÜ GRADIENT */
         .day-cell.today {
-            background: #D8C7FF;
+            background: linear-gradient(135deg, #CFEFFF, #D8C7FF, #FFD1E8);
             font-weight: 600;
             color: #1c1c1e;
+            border-radius: 12px;
         }
 
         .day-cell.other-month {
@@ -182,19 +195,20 @@
         }
 
         .event-list {
-            margin-top: 16px;
+            margin-top: 12px;
             border-top: 1px solid #e8e8ed;
-            padding-top: 16px;
+            padding-top: 12px;
             flex-shrink: 0;
-            max-height: 120px;
+            max-height: 110px;
             overflow-y: auto;
+            min-height: 60px;
         }
 
         .event-item {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 6px 0;
+            padding: 4px 0;
             font-size: 14px;
             color: #1c1c1e;
         }
@@ -210,12 +224,14 @@
         .event-item .time {
             color: #888;
             font-size: 13px;
+            margin-left: auto;
         }
 
         .add-event-area {
             display: flex;
             gap: 10px;
             margin-top: 8px;
+            flex-shrink: 0;
         }
 
         .add-event-area input {
@@ -227,6 +243,7 @@
             outline: none;
             background: #f8f9fc;
             transition: all 0.2s;
+            min-width: 0;
         }
 
         .add-event-area input:focus {
@@ -244,6 +261,7 @@
             cursor: pointer;
             color: #1c1c1e;
             transition: all 0.2s;
+            flex-shrink: 0;
         }
 
         .add-event-area button:hover {
@@ -260,15 +278,79 @@
             height: 100%;
         }
 
-        @media (max-width: 600px) {
+        /* Scroll */
+        .event-list::-webkit-scrollbar,
+        .month-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        .event-list::-webkit-scrollbar-thumb,
+        .month-list::-webkit-scrollbar-thumb {
+            background: #d0d0d5;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 700px) {
             .sidebar {
                 width: 140px;
+                min-width: 100px;
             }
             .calendar-area {
-                padding: 12px 14px;
+                padding: 14px 16px;
             }
             .calendar-header .month-year {
                 font-size: 18px;
+            }
+            .day-cell {
+                font-size: 13px;
+                max-height: 44px;
+            }
+            .sidebar-header {
+                padding: 12px 14px;
+                font-size: 13px;
+            }
+            .month-item {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .sidebar {
+                width: 100px;
+                min-width: 70px;
+            }
+            .sidebar-header {
+                font-size: 11px;
+                padding: 10px 8px;
+            }
+            .month-item {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+            .calendar-area {
+                padding: 10px 10px;
+            }
+            .calendar-header .month-year {
+                font-size: 16px;
+            }
+            .day-cell {
+                font-size: 12px;
+                max-height: 36px;
+                border-radius: 8px;
+            }
+            .weekdays {
+                font-size: 11px;
+            }
+            .add-event-area input {
+                font-size: 13px;
+                padding: 6px 12px;
+            }
+            .add-event-area button {
+                font-size: 13px;
+                padding: 6px 14px;
+            }
+            .event-item {
+                font-size: 13px;
             }
         }
     </style>
@@ -277,15 +359,11 @@
 
 <div class="window">
     <div class="main">
-        <!-- Sol: Aylar -->
         <div class="sidebar">
             <div class="sidebar-header">🗓️ Aylar</div>
-            <div class="month-list" id="monthList">
-                <!-- JS ile doldurulacak -->
-            </div>
+            <div class="month-list" id="monthList"></div>
         </div>
 
-        <!-- Sağ: Takvim -->
         <div class="calendar-area">
             <div class="calendar-header">
                 <div class="month-year" id="monthYear">Ocak 2025</div>
@@ -314,19 +392,16 @@
 </div>
 
 <script>
-    // -------- DURUM --------
     const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
     let currentMonth = 0;
     let currentYear = 2025;
     let selectedDay = null;
     let events = {};
 
-    // Örnek etkinlikler
     events['2025-01-15'] = ['🐱 Kedi günü'];
     events['2025-01-20'] = ['📅 Toplantı', '☕ Kahve'];
     events['2025-01-27'] = ['🎂 Doğum günü'];
 
-    // -------- ELEMANLAR --------
     const monthList = document.getElementById('monthList');
     const monthYear = document.getElementById('monthYear');
     const daysGrid = document.getElementById('daysGrid');
@@ -336,13 +411,12 @@
     const prevMonth = document.getElementById('prevMonth');
     const nextMonth = document.getElementById('nextMonth');
 
-    // -------- YARDIMCI --------
     function getDaysInMonth(month, year) {
         return new Date(year, month + 1, 0).getDate();
     }
 
     function getFirstDay(month, year) {
-        return new Date(year, month, 1).getDay(); // 0=Pazar
+        return new Date(year, month, 1).getDay();
     }
 
     function formatDate(day, month, year) {
@@ -375,9 +449,8 @@
 
         monthYear.textContent = monthNames[currentMonth] + ' ' + currentYear;
 
-        let html = '';
-        // Boş günler
         const startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+        let html = '';
         for (let i = 0; i < startOffset; i++) {
             html += `<div class="day-cell other-month"></div>`;
         }
@@ -394,20 +467,17 @@
 
         daysGrid.innerHTML = html;
 
-        // Tıklama olayları
         document.querySelectorAll('.day-cell:not(.other-month)').forEach(el => {
             el.addEventListener('click', function() {
                 const date = this.dataset.date;
                 selectedDay = date;
                 renderEvents(date);
-                // Görsel vurgu
                 document.querySelectorAll('.day-cell').forEach(d => d.style.outline = 'none');
                 this.style.outline = '2px solid #D8C7FF';
                 this.style.outlineOffset = '2px';
             });
         });
 
-        // İlk gün seçili değilse bugünü seç
         if (!selectedDay) {
             const todayEl = document.querySelector('.day-cell.today');
             if (todayEl) {
@@ -458,7 +528,6 @@
         renderCalendar();
     }
 
-    // -------- OLAYLAR --------
     addEventBtn.addEventListener('click', addEvent);
     eventInput.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') addEvent();
@@ -466,7 +535,6 @@
     prevMonth.addEventListener('click', function() { changeMonth(-1); });
     nextMonth.addEventListener('click', function() { changeMonth(1); });
 
-    // -------- BAŞLAT --------
     const now = new Date();
     currentMonth = now.getMonth();
     currentYear = now.getFullYear();
