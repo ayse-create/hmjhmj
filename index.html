@@ -1,898 +1,477 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>macOS Kitty - Ultimate Edition</title>
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-      user-select: none;
-      height: 100vh;
-      background: #1a1a2e;
-    }
-
-    .mac-desktop {
-      width: 100vw;
-      height: 100vh;
-      position: relative;
-      background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920&auto=format&fit=crop');
-      background-size: cover;
-      background-position: center;
-      transition: background 0.5s ease;
-      overflow: hidden;
-    }
-
-    .mac-desktop.gradient-theme {
-      background: radial-gradient(circle at 20% 20%, #4f46e5 0%, transparent 40%),
-                  radial-gradient(circle at 80% 80%, #7c3aed 0%, transparent 50%),
-                  linear-gradient(135deg, #1e1b4b, #311042);
-    }
-
-    .mac-desktop.dark-theme {
-      background: #121214;
-    }
-
-    .menu-bar {
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      font-size: 13px;
-      color: #ffffff;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-      position: relative;
-      z-index: 10000;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .menu-left, .menu-right {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .menu-item {
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 4px;
-      transition: background 0.2s;
-    }
-
-    .menu-item:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .bold {
-      font-weight: 600;
-    }
-
-    .brand-icon {
-      cursor: pointer;
-      font-size: 16px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      transition: background 0.2s;
-    }
-
-    .brand-icon:hover {
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .window-area {
-      height: calc(100vh - 28px - 80px);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .mac-window {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-radius: 12px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      min-width: 300px;
-      min-height: 200px;
-    }
-
-    .mac-window.maximized {
-      top: 28px !important;
-      left: 0 !important;
-      width: 100vw !important;
-      height: calc(100vh - 28px) !important;
-      border-radius: 0;
-      z-index: 9999 !important;
-    }
-
-    .window-header {
-      background: linear-gradient(to bottom, #f6f6f6, #ebebeb);
-      height: 30px;
-      display: flex;
-      align-items: center;
-      padding: 0 12px;
-      position: relative;
-      border-bottom: 1px solid #d1d1d1;
-      cursor: default;
-      flex-shrink: 0;
-    }
-
-    .window-buttons {
-      display: flex;
-      gap: 8px;
-      z-index: 2;
-    }
-
-    .window-buttons span {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      display: inline-block;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    .window-buttons span:hover {
-      opacity: 0.7;
-    }
-
-    .close-btn {
-      background: #ff5f56;
-      border: 0.5px solid #e0443e;
-    }
-    .minimize-btn {
-      background: #ffbd2e;
-      border: 0.5px solid #dfa224;
-    }
-    .maximize-btn {
-      background: #27c93f;
-      border: 0.5px solid #1aab29;
-    }
-
-    .window-title {
-      position: absolute;
-      width: 100%;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 500;
-      color: #4a4a4a;
-      left: 0;
-      pointer-events: none;
-    }
-
-    .window-content {
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-      background: #fff;
-    }
-
-    .window-content iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    /* Mesajlar Uygulaması - Sadece iframe */
-    .mac-messages-layout {
-      display: flex;
-      height: 100%;
-      background: #fff;
-    }
-
-    .messages-sidebar {
-      width: 200px;
-      border-right: 1px solid #e5e5e5;
-      background: #f6f6f6;
-      overflow-y: auto;
-      flex-shrink: 0;
-    }
-
-    .chat-item {
-      display: flex;
-      padding: 12px 10px;
-      gap: 8px;
-      cursor: pointer;
-      border-bottom: 1px solid #eee;
-      transition: background 0.2s;
-    }
-
-    .chat-item:hover {
-      background: #e4e4e6;
-    }
-
-    .chat-item.active {
-      background: #e4e4e6;
-    }
-
-    .chat-avatar {
-      font-size: 22px;
-      flex-shrink: 0;
-    }
-
-    .chat-info {
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      flex: 1;
-    }
-
-    .chat-phone {
-      font-size: 12px;
-      font-weight: 600;
-      color: #1c1c1e;
-    }
-
-    .chat-preview {
-      font-size: 11px;
-      color: #8e8e93;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .chat-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      background: #fff;
-    }
-
-    .chat-header {
-      padding: 8px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 600;
-      border-bottom: 1px solid #e5e5e5;
-      background: #f9f9f9;
-      color: #3a3a3c;
-      flex-shrink: 0;
-    }
-
-    .chat-iframe-container {
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-    }
-
-    .chat-iframe-container iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-    }
-
-    /* Fotoğraflar */
-    .photo-gallery-box {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      background: #f5f5f7;
-    }
-
-    .gallery-toolbar {
-      padding: 8px 12px;
-      background: #fff;
-      border-bottom: 1px solid #e5e5e5;
-      flex-shrink: 0;
-      display: flex;
-      gap: 8px;
-    }
-
-    .gallery-toolbar button {
-      padding: 4px 12px;
-      border-radius: 6px;
-      border: 1px solid #ccc;
-      background: #fff;
-      cursor: pointer;
-      font-size: 12px;
-      transition: all 0.2s;
-    }
-
-    .gallery-toolbar button:hover {
-      background: #f0f0f0;
-      border-color: #999;
-    }
-
-    .photo-grid {
-      flex: 1;
-      padding: 12px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 10px;
-      overflow-y: auto;
-    }
-
-    .photo-grid img {
-      width: 100%;
-      height: 100px;
-      object-fit: cover;
-      border-radius: 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-      transition: transform 0.2s;
-    }
-
-    .photo-grid img:hover {
-      transform: scale(1.05);
-    }
-
-    /* Sistem Ayarları */
-    .settings-layout {
-      padding: 16px;
-      background: #f5f5f7;
-      height: 100%;
-      overflow-y: auto;
-    }
-
-    .settings-layout h3 {
-      font-size: 14px;
-      color: #1c1c1e;
-      margin: 16px 0 8px 0;
-    }
-
-    .settings-layout h3:first-child {
-      margin-top: 0;
-    }
-
-    .wallpaper-options {
-      display: flex;
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .wp-thumb {
-      flex: 1;
-      height: 60px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-size: 11px;
-      font-weight: bold;
-      text-shadow: 0 1px 2px #000;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
-      transition: transform 0.2s;
-    }
-
-    .wp-thumb:hover {
-      transform: scale(1.05);
-    }
-
-    .wp-apple {
-      background-image: url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=40&w=150');
-      background-size: cover;
-    }
-
-    .wp-gradient {
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    }
-
-    .wp-dark {
-      background: #222;
-    }
-
-    .setting-row {
-      display: flex;
-      justify-content: space-between;
-      padding: 8px 0;
-      font-size: 13px;
-      border-bottom: 1px solid #e5e5e5;
-    }
-
-    .setting-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    hr {
-      border: none;
-      border-top: 1px solid #e5e5e5;
-      margin: 12px 0;
-    }
-
-    /* Takvim */
-    .calendar-box {
-      padding: 16px;
-      height: 100%;
-      background: #fff;
-      overflow-y: auto;
-    }
-
-    .cal-header {
-      font-size: 18px;
-      font-weight: bold;
-      margin-bottom: 12px;
-      color: #ff3b30;
-    }
-
-    .event-item {
-      padding: 8px 0;
-      border-bottom: 1px solid #eee;
-      font-size: 13px;
-    }
-
-    .event-item:last-child {
-      border-bottom: none;
-    }
-
-    /* Kişiler */
-    .contacts-box {
-      padding: 16px;
-      height: 100%;
-      background: #fff;
-      overflow-y: auto;
-    }
-
-    .contact-card {
-      padding: 10px 0;
-      border-bottom: 1px solid #eee;
-      font-size: 13px;
-    }
-
-    .contact-card strong {
-      color: #1c1c1e;
-    }
-
-    .contact-card:last-child {
-      border-bottom: none;
-    }
-
-    /* Anımsatıcılar */
-    .reminders-box {
-      padding: 16px;
-      height: 100%;
-      background: #fff;
-      overflow-y: auto;
-    }
-
-    .reminders-box h3 {
-      font-size: 14px;
-      color: #1c1c1e;
-      margin-bottom: 12px;
-    }
-
-    .reminder-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-    }
-
-    .reminder-list li {
-      padding: 6px 0;
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      font-size: 13px;
-    }
-
-    .reminder-list li input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    /* Dock */
-    .dock-container {
-      position: absolute;
-      bottom: 10px;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      z-index: 9998;
-    }
-
-    .mac-dock {
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(30px) saturate(200%);
-      -webkit-backdrop-filter: blur(30px) saturate(200%);
-      padding: 6px 12px;
-      border-radius: 24px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-    }
-
-    .dock-icon {
-      font-size: 36px;
-      cursor: pointer;
-      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2px 6px;
-      border-radius: 8px;
-    }
-
-    .dock-icon:hover {
-      transform: scale(1.2) translateY(-8px);
-      background: rgba(255, 255, 255, 0.1);
-    }
-
-    .dock-divider {
-      width: 1px;
-      height: 36px;
-      background: rgba(255, 255, 255, 0.25);
-      margin: 0 4px;
-    }
-
-    .tooltip {
-      display: none;
-      position: absolute;
-      top: -38px;
-      background: rgba(20, 20, 20, 0.85);
-      color: white;
-      font-size: 11px;
-      padding: 4px 10px;
-      border-radius: 6px;
-      white-space: nowrap;
-    }
-
-    .dock-icon:hover .tooltip {
-      display: block;
-    }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: #c0c0c0;
-      border-radius: 3px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: #a0a0a0;
-    }
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>🐱 Takvim</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #f2f2f7;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .window {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* Sol: Aylar */
+        .sidebar {
+            width: 200px;
+            background: #f8f9fc;
+            border-right: 1px solid #e8e8ed;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #555;
+            border-bottom: 1px solid #e8e8ed;
+        }
+
+        .month-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 8px 0;
+        }
+
+        .month-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-radius: 8px;
+            margin: 0 6px;
+            font-size: 14px;
+            color: #1c1c1e;
+        }
+
+        .month-item:hover {
+            background: #f0f0f5;
+        }
+
+        .month-item.active {
+            background: #e8e8f0;
+            font-weight: 600;
+        }
+
+        /* Sağ: Takvim */
+        .calendar-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            min-width: 0;
+            padding: 20px 30px;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header .month-year {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1c1c1e;
+        }
+
+        .calendar-header .nav-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .calendar-header .nav-buttons button {
+            background: none;
+            border: 1px solid #e8e8ed;
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #555;
+        }
+
+        .calendar-header .nav-buttons button:hover {
+            background: #f0f0f5;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 500;
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e8e8ed;
+            padding-bottom: 8px;
+        }
+
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            flex: 1;
+        }
+
+        .day-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.15s;
+            aspect-ratio: 1;
+            color: #1c1c1e;
+            background: transparent;
+        }
+
+        .day-cell:hover {
+            background: #f0f0f5;
+        }
+
+        .day-cell.today {
+            background: #D8C7FF;
+            font-weight: 600;
+            color: #1c1c1e;
+        }
+
+        .day-cell.other-month {
+            color: #ccc;
+        }
+
+        .day-cell.has-event {
+            position: relative;
+        }
+
+        .day-cell.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #FFD1E8;
+        }
+
+        .event-list {
+            margin-top: 16px;
+            border-top: 1px solid #e8e8ed;
+            padding-top: 16px;
+            flex-shrink: 0;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .event-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 0;
+            font-size: 14px;
+            color: #1c1c1e;
+        }
+
+        .event-item .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #FFD1E8;
+            flex-shrink: 0;
+        }
+
+        .event-item .time {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .add-event-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .add-event-area input {
+            flex: 1;
+            padding: 8px 14px;
+            border: 1.5px solid #e8e8ed;
+            border-radius: 30px;
+            font-size: 14px;
+            outline: none;
+            background: #f8f9fc;
+            transition: all 0.2s;
+        }
+
+        .add-event-area input:focus {
+            border-color: #D8C7FF;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(216, 199, 255, 0.15);
+        }
+
+        .add-event-area button {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #CFEFFF, #D8C7FF, #FFD1E8);
+            font-weight: 600;
+            cursor: pointer;
+            color: #1c1c1e;
+            transition: all 0.2s;
+        }
+
+        .add-event-area button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(216, 199, 255, 0.3);
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 14px;
+            height: 100%;
+        }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 140px;
+            }
+            .calendar-area {
+                padding: 12px 14px;
+            }
+            .calendar-header .month-year {
+                font-size: 18px;
+            }
+        }
+    </style>
 </head>
 <body>
 
-  <div class="mac-desktop" id="desktop">
-    
-    <!-- Üst Menü Çubuğu -->
-    <div class="menu-bar">
-      <div class="menu-left">
-        <span class="brand-icon" onclick="openWindow('settings-window', 'Sistem Ayarları')">🐱</span>
-        <span class="menu-item bold" id="active-app-name">Finder</span>
-        <span class="menu-item">Dosya</span>
-        <span class="menu-item">Düzen</span>
-        <span class="menu-item">Görüntü</span>
-        <span class="menu-item">Geçmiş</span>
-        <span class="menu-item">Yer İşaretleri</span>
-        <span class="menu-item">Geliştirme</span>
-        <span class="menu-item">Pencere</span>
-        <span class="menu-item">Yardım</span>
-      </div>
-      <div class="menu-right">
-        <span class="menu-item">📶 Wi-Fi: Miyav_Net</span>
-        <span id="live-clock" class="menu-item bold">12:00</span>
-      </div>
-    </div>
-
-    <!-- Pencere Alanı -->
-    <div class="window-area">
-      
-      <!-- Safari/WhiskerSearch -->
-      <div class="mac-window" id="safari-window" style="width: 850px; height: 550px; top: 40px; left: 60px;">
-        <div class="window-header" onmousedown="dragStart(event, 'safari-window')">
-          <div class="window-buttons">
-            <span class="close-btn" onclick="closeWindow('safari-window')"></span>
-            <span class="minimize-btn" onclick="closeWindow('safari-window')"></span>
-            <span class="maximize-btn" onclick="toggleMaximize('safari-window')"></span>
-          </div>
-          <div class="window-title">🐱 WhiskerSearch (Safari)</div>
-        </div>
-        <div class="window-content">
-          <iframe src="https://ayse-create.github.io/WhiskerSearch/"></iframe>
-        </div>
-      </div>
-
-      <!-- Mesajlar - Sadece iframe -->
-      <div class="mac-window" id="messages-window" style="width: 650px; height: 460px; top: 80px; left: 140px;">
-        <div class="window-header" onmousedown="dragStart(event, 'messages-window')">
-          <div class="window-buttons">
-            <span class="close-btn" onclick="closeWindow('messages-window')"></span>
-            <span class="minimize-btn" onclick="closeWindow('messages-window')"></span>
-            <span class="maximize-btn" onclick="toggleMaximize('messages-window')"></span>
-          </div>
-          <div class="window-title">💬 Mesajlar</div>
-        </div>
-        <div class="window-content">
-          <div class="mac-messages-layout">
-            <div class="messages-sidebar">
-              <div class="chat-item active" onclick="switchChat('+1 888 555-1212')" id="chat-tab-1">
-                <div class="chat-avatar">🐾</div>
-                <div class="chat-info">
-                  <span class="chat-phone">+1 888 555-1212</span>
-                  <span class="chat-preview" id="preview-1">Miyav! Koridordayım...</span>
-                </div>
-              </div>
-              <div class="chat-item" onclick="switchChat('+1 555 564-8583')" id="chat-tab-2">
-                <div class="chat-avatar">🐈</div>
-                <div class="chat-info">
-                  <span class="chat-phone">+1 555 564-8583</span>
-                  <span class="chat-preview" id="preview-2">Yaş mama açıldı mı?</span>
-                </div>
-              </div>
+<div class="window">
+    <div class="main">
+        <!-- Sol: Aylar -->
+        <div class="sidebar">
+            <div class="sidebar-header">🗓️ Aylar</div>
+            <div class="month-list" id="monthList">
+                <!-- JS ile doldurulacak -->
             </div>
-            <div class="chat-area">
-              <div class="chat-header" id="current-chat-title">+1 888 555-1212</div>
-              <div class="chat-iframe-container">
-                <iframe src="https://ayse-create.github.io/Tghygj/" id="message-system-iframe"></iframe>
-              </div>
+        </div>
+
+        <!-- Sağ: Takvim -->
+        <div class="calendar-area">
+            <div class="calendar-header">
+                <div class="month-year" id="monthYear">Ocak 2025</div>
+                <div class="nav-buttons">
+                    <button id="prevMonth">‹</button>
+                    <button id="nextMonth">›</button>
+                </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Fotoğraflar -->
-      <div class="mac-window" id="photos-window" style="width: 550px; height: 400px; top: 120px; left: 220px;">
-        <div class="window-header" onmousedown="dragStart(event, 'photos-window')">
-          <div class="window-buttons">
-            <span class="close-btn" onclick="closeWindow('photos-window')"></span>
-            <span class="minimize-btn" onclick="closeWindow('photos-window')"></span>
-            <span class="maximize-btn" onclick="toggleMaximize('photos-window')"></span>
-          </div>
-          <div class="window-title">🖼️ Fotoğraflar</div>
-        </div>
-        <div class="window-content photo-gallery-box">
-          <div class="gallery-toolbar">
-            <button onclick="loadRandomCatPhotos()">🔄 Fotoğrafları Yenile</button>
-          </div>
-          <div class="photo-grid" id="photo-grid"></div>
-        </div>
-      </div>
+            <div class="weekdays">
+                <span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span>
+            </div>
 
-      <!-- Sistem Ayarları -->
-      <div class="mac-window" id="settings-window" style="width: 460px; height: 360px; top: 180px; left: 300px;">
-        <div class="window-header" onmousedown="dragStart(event, 'settings-window')">
-          <div class="window-buttons">
-            <span class="close-btn" onclick="closeWindow('settings-window')"></span>
-            <span class="minimize-btn" onclick="closeWindow('settings-window')"></span>
-            <span class="maximize-btn" onclick="toggleMaximize('settings-window')"></span>
-          </div>
-          <div class="window-title">⚙️ Sistem Ayarları</div>
-        </div>
-        <div class="window-content settings-layout">
-          <h3>Masaüstü Duvar Kağıdı</h3>
-          <div class="wallpaper-options">
-            <div class="wp-thumb wp-apple" onclick="changeWallpaper('apple')"><span>Orijinal Mac</span></div>
-            <div class="wp-thumb wp-gradient" onclick="changeWallpaper('gradient')"><span>Aurora</span></div>
-            <div class="wp-thumb wp-dark" onclick="changeWallpaper('dark')"><span>Karanlık</span></div>
-          </div>
-          <hr>
-          <h3>Sistem Tercihleri</h3>
-          <div class="setting-row"><span>Kedi Ses Efektleri</span><input type="checkbox" checked></div>
-          <div class="setting-row"><span>Dock'ı Otomatik Gizle</span><input type="checkbox"></div>
-        </div>
-      </div>
+            <div class="days-grid" id="daysGrid"></div>
 
-      <!-- Takvim -->
-      <div class="mac-window" id="calendar-window" style="width: 400px; height: 320px; top: 60px; left: 430px;">
-        <div class="window-header" onmousedown="dragStart(event, 'calendar-window')">
-          <div class="window-buttons">
-            <span class="close-btn" onclick="closeWindow('calendar-window')"></span>
-            <span class="minimize-btn" onclick="closeWindow('calendar-window')"></span>
-            <span class="maximize-btn" onclick="toggleMaximize('calendar-window')"></span>
-          </div>
-          <div class="window-title">📅 Takvim</div>
-        </div>
-        <div class="window-content calendar-box">
-          <div class="cal-header">Temmuz 2026</div>
-          <div class="cal-events">
-            <div class="event-item">🐾 <strong>02 Temmuz:</strong> ProfesörCat Canlı Yayını</div>
-            <div class="event-item">🐟 <strong>15 Temmuz:</strong> Büyük Yaş Mama Günü</div>
-            <div class="event-item">💤 <strong>Her Gün:</strong> 14:00 - 17:00 Uyku Seansı</div>
-          </div>
-        </div>
-      </div>
+            <div class="event-list" id="eventList">
+                <div class="empty-state">📅 Seçili günde etkinlik yok</div>
+            </div>
 
-      <!-- Kişiler -->
-      <div class="mac-window" id="contacts-window" style="width: 360px; height: 380px; top: 140px; left: 100px;">
-        <div class="window-header" onmousedown="dragStart(event, 'contacts-window')">
-          <div class="window-buttons">
-            <span class="close-btn" onclick="closeWindow('contacts-window')"></span>
-            <span class="minimize-btn" onclick="closeWindow('contacts-window')"></span>
-            <span class="maximize-btn" onclick="toggleMaximize('contacts-window')"></span>
-          </div>
-          <div class="window-title">👥 Kişiler</div>
+            <div class="add-event-area">
+                <input type="text" id="eventInput" placeholder="Etkinlik ekle..." />
+                <button id="addEventBtn">Ekle</button>
+            </div>
         </div>
-        <div class="window-content contacts-box">
-          <div class="contact-card"><strong>ProfessorCat</strong> — Bilge Arama Motoru</div>
-          <div class="contact-card"><strong>Pamuk</strong> — +1 888 555-1212</div>
-          <div class="contact-card"><strong>Tekir</strong> — +1 555 564-8583</div>
-        </div>
-      </div>
-
-      <!-- Anımsatıcılar -->
-      <div class="mac-window" id="reminders-window" style="width: 380px; height: 300px; top: 200px; left: 180px;">
-        <div class="window-header" onmousedown="dragStart(event, 'reminders-window')">
-          <div class="window-buttons">
-            <span class="close-btn" onclick="closeWindow('reminders-window')"></span>
-            <span class="minimize-btn" onclick="closeWindow('reminders-window')"></span>
-            <span class="maximize-btn" onclick="toggleMaximize('reminders-window')"></span>
-          </div>
-          <div class="window-title">💡 Anımsatıcılar</div>
-        </div>
-        <div class="window-content reminders-box">
-          <h3>Görevlerim</h3>
-          <ul class="reminder-list">
-            <li><input type="checkbox" checked> WhiskerSearch Dock simgesini tamamla</li>
-            <li><input type="checkbox"> Dünyayı ele geçir (Kedice plan)</li>
-            <li><input type="checkbox"> Halıyı tırmala ve koş</li>
-          </ul>
-        </div>
-      </div>
-
     </div>
+</div>
 
-    <!-- Dock -->
-    <div class="dock-container">
-      <div class="mac-dock">
-        <div class="dock-icon" onclick="openWindow('safari-window', 'WhiskerSearch')">🐱<span class="tooltip">WhiskerSearch</span></div>
-        <div class="dock-icon" onclick="openWindow('messages-window', 'Mesajlar')">💬<span class="tooltip">Mesajlar</span></div>
-        <div class="dock-icon" onclick="openWindow('photos-window', 'Fotoğraflar')">🖼️<span class="tooltip">Fotoğraflar</span></div>
-        <div class="dock-icon" onclick="openWindow('calendar-window', 'Takvim')">📅<span class="tooltip">Takvim</span></div>
-        <div class="dock-icon" onclick="openWindow('contacts-window', 'Kişiler')">👥<span class="tooltip">Kişiler</span></div>
-        <div class="dock-icon" onclick="openWindow('reminders-window', 'Anımsatıcılar')">💡<span class="tooltip">Anımsatıcılar</span></div>
-        <div class="dock-icon" onclick="openWindow('settings-window', 'Sistem Ayarları')">⚙️<span class="tooltip">Ayarlar</span></div>
-        <div class="dock-divider"></div>
-        <div class="dock-icon" onclick="alert('Çöp kutusu temiz!')">🗑️<span class="tooltip">Çöp Kutusu</span></div>
-      </div>
-    </div>
+<script>
+    // -------- DURUM --------
+    const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+    let currentMonth = 0;
+    let currentYear = 2025;
+    let selectedDay = null;
+    let events = {};
 
-  </div>
+    // Örnek etkinlikler
+    events['2025-01-15'] = ['🐱 Kedi günü'];
+    events['2025-01-20'] = ['📅 Toplantı', '☕ Kahve'];
+    events['2025-01-27'] = ['🎂 Doğum günü'];
 
-  <script>
-    let highestZIndex = 10;
-    let activeChat = '+1 888 555-1212';
-    let dragObj = null;
-    let offsetX = 0, offsetY = 0;
+    // -------- ELEMANLAR --------
+    const monthList = document.getElementById('monthList');
+    const monthYear = document.getElementById('monthYear');
+    const daysGrid = document.getElementById('daysGrid');
+    const eventList = document.getElementById('eventList');
+    const eventInput = document.getElementById('eventInput');
+    const addEventBtn = document.getElementById('addEventBtn');
+    const prevMonth = document.getElementById('prevMonth');
+    const nextMonth = document.getElementById('nextMonth');
 
-    // Uygulama Açma
-    function openWindow(windowId, appName) {
-      const win = document.getElementById(windowId);
-      if (win) {
-        win.style.display = 'flex';
-        highestZIndex++;
-        win.style.zIndex = highestZIndex;
-        
-        if (appName) {
-          document.getElementById('active-app-name').innerText = appName;
+    // -------- YARDIMCI --------
+    function getDaysInMonth(month, year) {
+        return new Date(year, month + 1, 0).getDate();
+    }
+
+    function getFirstDay(month, year) {
+        return new Date(year, month, 1).getDay(); // 0=Pazar
+    }
+
+    function formatDate(day, month, year) {
+        const m = String(month + 1).padStart(2, '0');
+        const d = String(day).padStart(2, '0');
+        return year + '-' + m + '-' + d;
+    }
+
+    function renderMonthList() {
+        monthList.innerHTML = '';
+        monthNames.forEach((name, index) => {
+            const div = document.createElement('div');
+            div.className = 'month-item' + (index === currentMonth ? ' active' : '');
+            div.textContent = name;
+            div.dataset.index = index;
+            div.addEventListener('click', function() {
+                currentMonth = parseInt(this.dataset.index);
+                renderMonthList();
+                renderCalendar();
+            });
+            monthList.appendChild(div);
+        });
+    }
+
+    function renderCalendar() {
+        const daysInMonth = getDaysInMonth(currentMonth, currentYear);
+        const firstDay = getFirstDay(currentMonth, currentYear);
+        const today = new Date();
+        const todayStr = today.getFullYear() + '-' + String(today.getMonth()+1).padStart(2,'0') + '-' + String(today.getDate()).padStart(2,'0');
+
+        monthYear.textContent = monthNames[currentMonth] + ' ' + currentYear;
+
+        let html = '';
+        // Boş günler
+        const startOffset = (firstDay === 0) ? 6 : firstDay - 1;
+        for (let i = 0; i < startOffset; i++) {
+            html += `<div class="day-cell other-month"></div>`;
         }
-        
-        if (windowId === 'photos-window') {
-          loadRandomCatPhotos();
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const dateStr = formatDate(day, currentMonth, currentYear);
+            const isToday = (dateStr === todayStr);
+            const hasEvent = events[dateStr] && events[dateStr].length > 0;
+            let cls = 'day-cell';
+            if (isToday) cls += ' today';
+            if (hasEvent) cls += ' has-event';
+            html += `<div class="${cls}" data-date="${dateStr}" data-day="${day}">${day}</div>`;
         }
-      }
-    }
 
-    function closeWindow(windowId) {
-      const win = document.getElementById(windowId);
-      if (win) {
-        win.style.display = 'none';
-        document.getElementById('active-app-name').innerText = 'Finder';
-      }
-    }
+        daysGrid.innerHTML = html;
 
-    function toggleMaximize(windowId) {
-      const win = document.getElementById(windowId);
-      if (win) {
-        win.classList.toggle('maximized');
-        if (win.classList.contains('maximized')) {
-          highestZIndex++;
-          win.style.zIndex = highestZIndex;
+        // Tıklama olayları
+        document.querySelectorAll('.day-cell:not(.other-month)').forEach(el => {
+            el.addEventListener('click', function() {
+                const date = this.dataset.date;
+                selectedDay = date;
+                renderEvents(date);
+                // Görsel vurgu
+                document.querySelectorAll('.day-cell').forEach(d => d.style.outline = 'none');
+                this.style.outline = '2px solid #D8C7FF';
+                this.style.outlineOffset = '2px';
+            });
+        });
+
+        // İlk gün seçili değilse bugünü seç
+        if (!selectedDay) {
+            const todayEl = document.querySelector('.day-cell.today');
+            if (todayEl) {
+                selectedDay = todayEl.dataset.date;
+                renderEvents(selectedDay);
+                todayEl.style.outline = '2px solid #D8C7FF';
+                todayEl.style.outlineOffset = '2px';
+            }
+        } else {
+            renderEvents(selectedDay);
         }
-      }
     }
 
-    // Pencere Sürükleme
-    function dragStart(e, id) {
-      const win = document.getElementById(id);
-      if (win.classList.contains('maximized')) return;
-      
-      dragObj = win;
-      const rect = win.getBoundingClientRect();
-      offsetX = e.clientX - rect.left;
-      offsetY = e.clientY - rect.top;
-      
-      document.addEventListener('mousemove', dragMove);
-      document.addEventListener('mouseup', dragEnd);
+    function renderEvents(date) {
+        const evs = events[date] || [];
+        if (evs.length === 0) {
+            eventList.innerHTML = `<div class="empty-state">📅 Seçili günde etkinlik yok</div>`;
+            return;
+        }
+        let html = '';
+        evs.forEach((text, index) => {
+            html += `
+                <div class="event-item">
+                    <span class="dot"></span>
+                    <span>${text}</span>
+                    <span class="time">${index + 1}. etkinlik</span>
+                </div>
+            `;
+        });
+        eventList.innerHTML = html;
     }
 
-    function dragMove(e) {
-      if (dragObj) {
-        dragObj.style.left = (e.clientX - offsetX) + 'px';
-        dragObj.style.top = (e.clientY - offsetY) + 'px';
-      }
+    function addEvent() {
+        const text = eventInput.value.trim();
+        if (!text || !selectedDay) return;
+        if (!events[selectedDay]) events[selectedDay] = [];
+        events[selectedDay].push(text);
+        eventInput.value = '';
+        renderCalendar();
+        renderEvents(selectedDay);
     }
 
-    function dragEnd() {
-      dragObj = null;
-      document.removeEventListener('mousemove', dragMove);
-      document.removeEventListener('mouseup', dragEnd);
+    function changeMonth(delta) {
+        currentMonth += delta;
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        renderMonthList();
+        renderCalendar();
     }
 
-    // Sohbet Değiştirme - Sadece sidebar'daki ismi günceller
-    function switchChat(phoneNumber) {
-      activeChat = phoneNumber;
-      document.getElementById('current-chat-title').innerText = phoneNumber;
-      
-      document.getElementById('chat-tab-1').classList.toggle('active', phoneNumber === '+1 888 555-1212');
-      document.getElementById('chat-tab-2').classList.toggle('active', phoneNumber === '+1 555 564-8583');
-    }
-
-    // Kedi Fotoğrafları Yükleme
-    function loadRandomCatPhotos() {
-      const grid = document.getElementById('photo-grid');
-      grid.innerHTML = '';
-      for (let i = 0; i < 9; i++) {
-        const img = document.createElement('img');
-        img.src = `https://cataas.com/cat?ts=${Date.now()}_${i}`;
-        img.alt = 'Kedi fotoğrafı';
-        img.onerror = function() {
-          this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200"%3E%3Crect width="200" height="200" fill="%23f0f0f0"/%3E%3Ctext x="50" y="110" font-size="40"%3E🐱%3C/text%3E%3C/svg%3E';
-        };
-        grid.appendChild(img);
-      }
-    }
-
-    // Duvar Kağıdı Değiştirme
-    function changeWallpaper(theme) {
-      const desktop = document.getElementById('desktop');
-      desktop.className = 'mac-desktop';
-      
-      if (theme === 'gradient') {
-        desktop.classList.add('gradient-theme');
-      } else if (theme === 'dark') {
-        desktop.classList.add('dark-theme');
-      }
-    }
-
-    // Pencere Ön Plana Getirme
-    document.querySelectorAll('.mac-window').forEach(win => {
-      win.addEventListener('mousedown', () => {
-        highestZIndex++;
-        win.style.zIndex = highestZIndex;
-      });
+    // -------- OLAYLAR --------
+    addEventBtn.addEventListener('click', addEvent);
+    eventInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addEvent();
     });
+    prevMonth.addEventListener('click', function() { changeMonth(-1); });
+    nextMonth.addEventListener('click', function() { changeMonth(1); });
 
-    // Canlı Saat
-    setInterval(() => {
-      const now = new Date();
-      document.getElementById('live-clock').innerText = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-    }, 1000);
-
-    // Başlangıçta Fotoğrafları Yükle
-    window.addEventListener('load', function() {
-      loadRandomCatPhotos();
-    });
-  </script>
-
+    // -------- BAŞLAT --------
+    const now = new Date();
+    currentMonth = now.getMonth();
+    currentYear = now.getFullYear();
+    renderMonthList();
+    renderCalendar();
+</script>
 </body>
 </html>
